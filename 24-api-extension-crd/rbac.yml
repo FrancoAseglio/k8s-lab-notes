@@ -1,0 +1,36 @@
+# =============================================================================
+# rbac.yml  -  RBAC works the same for custom resources (used in lab step 90)
+# =============================================================================
+# Used with:   kubectl apply -f rbac.yml
+#
+# A custom resource is addressed in RBAC by its API GROUP and plural name, exactly like a
+# built-in one: apiGroups ["library.example.com"], resources ["books"]. This Role lets the user
+# `reader` read Books in namespace lab, and nothing else: not Genres (cluster-scoped, so a
+# namespaced Role can't cover them), and not other verbs.
+#
+# EXPECT: as `reader`, `kubectl get books -n lab` works; `kubectl get genres` and
+#         `kubectl delete book tkb` are Forbidden.
+# =============================================================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: book-reader
+  namespace: lab
+rules:
+- apiGroups: ["library.example.com"]
+  resources: ["books"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reader-reads-books
+  namespace: lab
+subjects:
+- kind: User
+  name: reader
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: book-reader
+  apiGroup: rbac.authorization.k8s.io

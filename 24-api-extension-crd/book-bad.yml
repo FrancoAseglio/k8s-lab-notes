@@ -1,0 +1,16 @@
+# =============================================================================
+# book-bad.yml  -  an object that breaks the schema (used in lab step 88)
+# =============================================================================
+# Used with:   kubectl apply -f book-bad.yml
+# `edition` has the wrong type, `topic` isn't an allowed value, and the required `bookTitle`
+# is missing. The API server refuses it and lists every problem.
+# EXPECT: `The Book "bad" is invalid:` followed by the violations.
+# =============================================================================
+apiVersion: library.example.com/v1
+kind: Book
+metadata:
+  name: bad
+  namespace: lab
+spec:
+  topic: Cooking
+  edition: "two"

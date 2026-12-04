@@ -1,0 +1,15 @@
+# =============================================================================
+# book-new.yml  -  a book created while the controller runs (used in lab step 90)
+# =============================================================================
+# Used with:   kubectl apply -f book-new.yml
+# EXPECT: within a few seconds the controller sets its PHASE to Published.
+# =============================================================================
+apiVersion: library.example.com/v1
+kind: Book
+metadata:
+  name: networking-basics
+  namespace: lab
+spec:
+  bookTitle: "Networking Basics"
+  topic: Networking
+  edition: 1

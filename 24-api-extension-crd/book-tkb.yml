@@ -1,0 +1,17 @@
+# =============================================================================
+# book-tkb.yml  -  the first custom object (used in lab step 88)
+# =============================================================================
+# Used with:   kubectl apply -f book-tkb.yml
+# The fields under `spec` must match the schema in crd-book.yml: names, types, required
+# fields, allowed values. Anything else is refused (or silently dropped, for unknown fields).
+# EXPECT: `kubectl get bk` lists tkb with TITLE, EDITION 2 and an empty PHASE.
+# =============================================================================
+apiVersion: library.example.com/v1
+kind: Book
+metadata:
+  name: tkb
+  namespace: lab
+spec:
+  bookTitle: "The Kubernetes Book"
+  topic: Kubernetes
+  edition: 2

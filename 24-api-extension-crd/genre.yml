@@ -1,0 +1,12 @@
+# =============================================================================
+# genre.yml  -  a cluster-scoped custom object (used in lab step 88)
+# =============================================================================
+# Used with:   kubectl apply -f genre.yml
+# No `namespace:` (cluster-scoped). EXPECT: `kubectl get gn` lists it.
+# =============================================================================
+apiVersion: library.example.com/v1
+kind: Genre
+metadata:
+  name: technical
+spec:
+  description: "Books about computing"

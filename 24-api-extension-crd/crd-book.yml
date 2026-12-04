@@ -1,0 +1,143 @@
+# =============================================================================
+# crd-book.yml  -  a CustomResourceDefinition: a new "Book" resource (lab step 87)
+# =============================================================================
+# Used with:   kubectl apply -f crd-book.yml
+#
+# A CustomResourceDefinition (CRD) teaches the API server a NEW resource type. Once it is
+# applied, `Book` objects behave like built-in ones: kubectl can create, list, describe and
+# delete them, they get REST paths, RBAC rules, validation and watch support.
+#
+# A CRD only DEFINES the resource. It does nothing on its own: running something in response
+# to a Book needs a CONTROLLER (a program watching Books, see lab step 90).
+#
+#   group       the API group: /apis/library.example.com/...  (a domain you control)
+#   scope       Namespaced (objects live in a namespace) or Cluster (they don't)
+#   names       plural (REST path and `kubectl get books`), singular, kind (used in YAML),
+#               shortNames (`kubectl get bk`), categories (`kubectl get library`)
+#   versions    a CRD can serve SEVERAL versions of the same resource:
+#                 served   exposed through the API under that version
+#                 storage  exactly ONE version is the one written to etcd
+#                 deprecated + deprecationWarning   clients using it get a warning
+#   schema      an OpenAPI v3 schema: the API server VALIDATES every object against it and
+#               DROPS fields it doesn't know ("pruning"). The `description`s feed `kubectl explain`.
+#   subresources: status   gives the object a separate /status endpoint, so a controller can
+#               write the OBSERVED state without being able to change the desired `spec`
+#               (and ordinary users writing `status` through the main endpoint are ignored)
+#   additionalPrinterColumns   what `kubectl get` shows
+#
+# Both versions below have the SAME schema, which is what makes the default "no conversion"
+# strategy safe: the server only rewrites the apiVersion field when you read an object through
+# a different version.
+#
+# EXPECT: `kubectl api-resources | grep library` lists books (bk), namespaced, and genres (gn).
+# =============================================================================
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: books.library.example.com        # must be <plural>.<group>
+spec:
+  group: library.example.com
+  scope: Namespaced
+  names:
+    plural: books
+    singular: book
+    kind: Book
+    shortNames:
+    - bk
+    categories:
+    - library
+  versions:
+  - name: v1alpha1
+    served: true
+    storage: false
+    deprecated: true
+    deprecationWarning: "library.example.com/v1alpha1 Book is deprecated; use library.example.com/v1"
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            description: "What the author wants: the desired state of a Book."
+            required: ["bookTitle", "edition"]
+            properties:
+              bookTitle:
+                type: string
+                minLength: 1
+                description: "The title of the book."
+              topic:
+                type: string
+                enum: ["Kubernetes", "Networking", "Security", "Storage"]
+                description: "The subject area of the book."
+              edition:
+                type: integer
+                minimum: 1
+                description: "The edition number, starting at 1."
+          status:
+            type: object
+            description: "What a controller observed: the actual state."
+            properties:
+              phase:
+                type: string
+                description: "Where the book is in its life cycle."
+    subresources:
+      status: {}
+    additionalPrinterColumns:
+    - name: Title
+      type: string
+      jsonPath: .spec.bookTitle
+    - name: Edition
+      type: integer
+      jsonPath: .spec.edition
+    - name: Phase
+      type: string
+      jsonPath: .status.phase
+    - name: Age
+      type: date
+      jsonPath: .metadata.creationTimestamp
+  - name: v1
+    served: true
+    storage: true                          # objects are stored as v1
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            description: "What the author wants: the desired state of a Book."
+            required: ["bookTitle", "edition"]
+            properties:
+              bookTitle:
+                type: string
+                minLength: 1
+                description: "The title of the book."
+              topic:
+                type: string
+                enum: ["Kubernetes", "Networking", "Security", "Storage"]
+                description: "The subject area of the book."
+              edition:
+                type: integer
+                minimum: 1
+                description: "The edition number, starting at 1."
+          status:
+            type: object
+            description: "What a controller observed: the actual state."
+            properties:
+              phase:
+                type: string
+                description: "Where the book is in its life cycle."
+    subresources:
+      status: {}
+    additionalPrinterColumns:
+    - name: Title
+      type: string
+      jsonPath: .spec.bookTitle
+    - name: Edition
+      type: integer
+      jsonPath: .spec.edition
+    - name: Phase
+      type: string
+      jsonPath: .status.phase
+    - name: Age
+      type: date
+      jsonPath: .metadata.creationTimestamp

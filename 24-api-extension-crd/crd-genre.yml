@@ -1,0 +1,46 @@
+# =============================================================================
+# crd-genre.yml  -  a CLUSTER-SCOPED custom resource: "Genre" (lab step 87)
+# =============================================================================
+# Used with:   kubectl apply -f crd-genre.yml
+#
+# Same mechanism, but `scope: Cluster`: Genre objects belong to no namespace (like Nodes or
+# StorageClasses). Compare the two REST paths in lab step 88:
+#   namespaced   /apis/library.example.com/v1/namespaces/<ns>/books
+#   cluster      /apis/library.example.com/v1/genres
+# and note that permissions on cluster-scoped objects need a ClusterRole + ClusterRoleBinding.
+#
+# EXPECT: `kubectl api-resources | grep genres` shows NAMESPACED false.
+# =============================================================================
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: genres.library.example.com
+spec:
+  group: library.example.com
+  scope: Cluster
+  names:
+    plural: genres
+    singular: genre
+    kind: Genre
+    shortNames:
+    - gn
+    categories:
+    - library
+  versions:
+  - name: v1
+    served: true
+    storage: true
+    schema:
+      openAPIV3Schema:
+        type: object
+        properties:
+          spec:
+            type: object
+            properties:
+              description:
+                type: string
+                description: "A one-line description of the genre."
+    additionalPrinterColumns:
+    - name: Description
+      type: string
+      jsonPath: .spec.description

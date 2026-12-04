@@ -16,7 +16,7 @@ to system fonts when offline.
 
 ## Topics
 
-The 100 questions are grouped into seven selectable modules covering all 21 labs:
+The 110 questions are grouped into eight selectable modules covering all 24 labs:
 
 1. Kubernetes foundations
 2. Pods and Deployments
@@ -25,6 +25,7 @@ The 100 questions are grouped into seven selectable modules covering all 21 labs
 5. Configuration and Secrets
 6. StatefulSets
 7. Identity, access and admission
+8. The Kubernetes API and extensions
 
 Choose **Browse Question Index** to search and filter the same questions by
 topic or knowledge type. Answers and explanations stay hidden until opened.

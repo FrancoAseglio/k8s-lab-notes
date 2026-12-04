@@ -2,7 +2,8 @@
 
 Hands-on Kubernetes labs using local [kind](https://kind.sigs.k8s.io/) clusters.
 Work through Pods, Deployments, Services, networking, storage, configuration,
-security and admission control using `kubectl` and the manifests in each lab.
+security, admission control and the Kubernetes API using `kubectl` and the
+manifests in each lab.
 
 Notes from my own learning path. Not perfect, but hopefully useful. Issues and PRs welcome!
 
@@ -31,6 +32,9 @@ Notes from my own learning path. Not perfect, but hopefully useful. Issues and P
 | 19 | [`19-authentication`](19-authentication/) | Kubernetes identities, certificates and ServiceAccount tokens |
 | 20 | [`20-authorization-rbac`](20-authorization-rbac/) | Roles, bindings, permissions and RBAC |
 | 21 | [`21-admission-control`](21-admission-control/) | Admission, Pod Security and CEL-based policies |
+| 22 | [`22-api-server-rest`](22-api-server-rest/) | API server requests, REST, serialization and object updates |
+| 23 | [`23-api-groups-discovery`](23-api-groups-discovery/) | API groups, versions, discovery and sub-resources |
+| 24 | [`24-api-extension-crd`](24-api-extension-crd/) | CustomResourceDefinitions, custom resources and controllers |
 
 Suggested order: follow the numbered labs. Some topics build on earlier work,
 while each lab README describes its own starting state and bootstrap steps.
@@ -54,8 +58,8 @@ kubectl version --client
 
 Requirements vary by lab. The Ingress labs also use [Helm](https://helm.sh/);
 the authentication and Secrets labs use OpenSSL; and the later admission-control
-lab requires a Kubernetes server version 1.36 or later. Each lab README lists
-its specific prerequisites.
+lab requires a Kubernetes server version 1.36 or later. The API labs use `curl`.
+Each lab README lists its specific prerequisites.
 
 ## Before you start
 
@@ -95,16 +99,20 @@ its specific prerequisites.
 ├── 19-authentication/
 ├── 20-authorization-rbac/
 ├── 21-admission-control/
+├── 22-api-server-rest/
+├── 23-api-groups-discovery/
+├── 24-api-extension-crd/
 ├── quiz/                       # Interactive, browser-based quiz
 ├── LICENSE
 └── README.md
 ```
 
-Each numbered directory contains its own README and Kubernetes YAML manifests.
+Each numbered directory contains its own README, Kubernetes manifests and any
+supporting files used by the lab.
 
 ## Interactive quiz
 
-Test your understanding with the [100-question Kubernetes lab quiz](quiz/). It
+Test your understanding with the [110-question Kubernetes lab quiz](quiz/). It
 runs directly in a browser with no build step or package installation.
 
 ## License

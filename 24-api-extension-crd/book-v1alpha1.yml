@@ -1,0 +1,16 @@
+# =============================================================================
+# book-v1alpha1.yml  -  an object written through the DEPRECATED version (step 89)
+# =============================================================================
+# Used with:   kubectl apply -f book-v1alpha1.yml
+# Uses apiVersion library.example.com/v1alpha1, which crd-book.yml marks as deprecated.
+# EXPECT: it is created, and kubectl prints a deprecation warning.
+# =============================================================================
+apiVersion: library.example.com/v1alpha1
+kind: Book
+metadata:
+  name: old-edition
+  namespace: lab
+spec:
+  bookTitle: "An Older Book"
+  topic: Storage
+  edition: 1
