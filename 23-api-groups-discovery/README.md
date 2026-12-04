@@ -91,7 +91,7 @@ Completely broken cluster: `kind delete cluster --name lab-a`, then the first bl
 
 **Do**
 
-    kubectl proxy --port 9000 &
+    kubectl proxy --port 9000 & PROXY_PID=$!
     curl -s http://localhost:9000/api
     curl -s http://localhost:9000/apis | grep -o '"name": *"[^"]*"' | head -40
     curl -s http://localhost:9000/apis/apps
@@ -249,7 +249,7 @@ endpoints with their own permissions: `status`, `scale`, `log`, `exec`. You met 
 ## Cleanup for this session
 
     kubectl delete deployment web -n lab
-    kill %1 2>/dev/null || pkill -f 'kubectl proxy --port 9000'
+    kill "$PROXY_PID"
     jobs
     kubectl get deploy,hpa -n lab
 
@@ -266,7 +266,7 @@ endpoints with their own permissions: `status`, `scale`, `log`, `exec`. You met 
 
 | Symptom | Check |
 |---|---|
-| `curl: (7) Failed to connect to localhost port 9000` | The proxy isn't running: `kubectl proxy --port 9000 &` |
+| `curl: (7) Failed to connect to localhost port 9000` | The proxy isn't running: `kubectl proxy --port 9000 & PROXY_PID=$!` |
 | `Error from server (NotFound): the server could not find the requested resource` | A wrong path: core is `/api/v1`, named groups are `/apis/<group>/<version>`; namespaced paths need `/namespaces/<ns>/` |
 | `kubectl get --raw` says Forbidden | You are not the admin (wrong context) |
 | `hpa.v1.autoscaling` not found | The HPA was already deleted, or the version isn't served: `kubectl api-versions | grep autoscaling` |

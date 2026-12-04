@@ -17,6 +17,7 @@ nodes:
 # The control-plane node runs the API server, scheduler, controllers and etcd.
 # It is the "brain" of the cluster. kubectl talks to it.
 - role: control-plane
+  image: kindest/node:v1.37.0
   # Docker containers are isolated from your laptop's network. This maps a
   # port INSIDE the node container to a port ON YOUR MACHINE, so that a
   # NodePort Service on 30001 becomes reachable at http://localhost:30001.
@@ -29,4 +30,6 @@ nodes:
 
 # Worker nodes are where your application pods normally run.
 - role: worker
+  image: kindest/node:v1.37.0
 - role: worker
+  image: kindest/node:v1.37.0
