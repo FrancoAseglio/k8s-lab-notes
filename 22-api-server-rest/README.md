@@ -129,7 +129,7 @@ That is why a user who may `edit` needs the **update** or **patch** verb (the la
 
 **Do**
 
-    kubectl proxy --port 9000 &
+    kubectl proxy --port 9000 & PROXY_PID=$!
     curl -s http://localhost:9000/api/v1/namespaces/shield/pods
     curl -s http://localhost:9000/api/v1/namespaces | head -25
     curl -v -s http://localhost:9000/api/v1/namespaces/shield/pods 2>&1 | grep -E '^[<>]'
@@ -277,7 +277,7 @@ every controller keep a long-lived connection open and receive events instead of
 ## Cleanup for this session
 
     kubectl delete namespace shield --ignore-not-found
-    kill %1 2>/dev/null || pkill -f 'kubectl proxy --port 9000'
+    kill "$PROXY_PID"
     rm -f shield-v1.json
     jobs                                  # no kubectl proxy listed
     kubectl get namespace shield          # NotFound
@@ -295,9 +295,9 @@ every controller keep a long-lived connection open and receive events instead of
 
 | Symptom | Check |
 |---|---|
-| `curl: (7) Failed to connect to localhost port 9000` | The proxy isn't running: `kubectl proxy --port 9000 &`. Also check the context: `kubectl config current-context` |
-| `Address already in use` when starting the proxy | A proxy from an earlier attempt: `pkill -f 'kubectl proxy'` |
-| `kill %1` says no such job | The proxy was started in another terminal: `pkill -f 'kubectl proxy --port 9000'` |
+| `curl: (7) Failed to connect to localhost port 9000` | The proxy isn't running: `kubectl proxy --port 9000 & PROXY_PID=$!`. Also check the context: `kubectl config current-context` |
+| `Address already in use` when starting the proxy | A proxy is still running; stop it from the shell where it was started with `kill "$PROXY_PID"` |
+| The proxy was started in another terminal | Switch to that terminal and stop its tracked process with `kill "$PROXY_PID"` |
 | `-v=6` output doesn't show methods | Newer kubectl logs `"Response" verb="GET" url=...`: the grep pattern still matches the method names; use `-v=8` for more |
 | The PUT succeeded instead of returning 409 | `shield-v1.json` was saved *after* the patch: redo the sequence in order |
 | Namespace stuck `Terminating` | Wait a few seconds; `kubectl get ns shield -o yaml` shows what is finalizing |

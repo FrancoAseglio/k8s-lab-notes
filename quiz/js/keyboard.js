@@ -2,7 +2,7 @@
   const { state } = Quiz;
   const { els } = Quiz;
   const { handleSelectAnswer, submitCurrentQuestion } = Quiz;
-  /** 1-4 pick an option (true/false and multiple choice); Enter checks, then advances. */
+  /** 1-4 pick an option (true/false and multiple choice); Enter checks or advances. */
   function initKeyboard() {
     document.addEventListener('keydown', (e) => {
       if (els.quizScreen.classList.contains('hidden')) return;

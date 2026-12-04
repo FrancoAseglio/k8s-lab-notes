@@ -95,7 +95,7 @@ Leftovers from an earlier attempt at this session (deleting a CRD also deletes a
     kubectl explain book
     kubectl explain book.spec
     kubectl explain book.spec.edition
-    kubectl proxy --port 9000 &
+    kubectl proxy --port 9000 & PROXY_PID=$!
     curl -s http://localhost:9000/apis/library.example.com
     curl -s http://localhost:9000/apis/library.example.com/v1
 
@@ -255,10 +255,11 @@ The pattern is the one used by every built-in controller too: Deployments, Repli
 
 ## Cleanup for this session
 
+Stop the controller with Ctrl+C in the terminal running it, then run:
+
     kubectl delete crd books.library.example.com genres.library.example.com --ignore-not-found
     kubectl delete -f rbac.yml --ignore-not-found
-    kill %1 2>/dev/null || pkill -f 'kubectl proxy --port 9000'
-    pkill -f 'controller.sh' 2>/dev/null
+    kill "$PROXY_PID"
     kubectl get crd | grep library || echo "custom resource definitions removed"
 
 Deleting a CRD removes all objects of that type, so deleting the definitions is enough.
@@ -281,7 +282,7 @@ Deleting a CRD removes all objects of that type, so deleting the definitions is 
 | `Invalid value: ... must be of type integer` | Quote or type mismatch in the YAML (`edition: 2`, not `"2"`) |
 | PHASE stays empty | The controller isn't running, or runs against another namespace: `sh controller.sh lab` |
 | Status patch seems to work through the main endpoint | The CRD lacks `subresources: status`, or you patched with `--subresource=status` |
-| `curl` to `localhost:9000` fails | Start the proxy: `kubectl proxy --port 9000 &` |
+| `curl` to `localhost:9000` fails | Start the proxy: `kubectl proxy --port 9000 & PROXY_PID=$!` |
 | Deprecation warning doesn't appear | Use `apiVersion: library.example.com/v1alpha1` (see `book-v1alpha1.yml`) |
 | `forbidden` as `reader` for something I expected to work | Check the `apiGroups` and `resources` in `rbac.yml`: group `library.example.com`, resource `books` |
 | `no such file` when applying | Wrong directory: `cd` into this session's directory |

@@ -82,6 +82,10 @@
     if (!saved) return;
     saved.submitted = true;
     updateHeaderScore();
+    if (!state.instantFeedback) {
+      goNext();
+      return;
+    }
     renderCurrentQuestion();
   }
 
@@ -93,6 +97,15 @@
   }
 
   function goNext() {
+    const q = state.activeQuestions[state.currentIndex];
+    const saved = state.userAnswers[q.id];
+    if (!saved) return;
+    if (!saved.submitted) {
+      if (state.instantFeedback) return;
+      saved.submitted = true;
+      updateHeaderScore();
+    }
+
     if (state.currentIndex < state.activeQuestions.length - 1) {
       state.currentIndex += 1;
       renderCurrentQuestion();

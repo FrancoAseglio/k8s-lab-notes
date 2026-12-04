@@ -18,12 +18,20 @@
 ns="${1:-lab}"
 echo "controller started: reconciling Books in namespace '$ns' (Ctrl+C to stop)"
 while true; do
-  for name in $(kubectl get books -n "$ns" -o name 2>/dev/null); do
+  if ! books=$(kubectl get books -n "$ns" -o name); then
+    echo "failed to list Books in namespace '$ns'; retrying" >&2
+    sleep 3
+    continue
+  fi
+  for name in $books; do
     phase=$(kubectl get "$name" -n "$ns" -o jsonpath='{.status.phase}')
     if [ -z "$phase" ]; then
-      kubectl patch "$name" -n "$ns" --subresource=status --type=merge \
-        -p '{"status":{"phase":"Published"}}' >/dev/null \
-        && echo "reconciled $name: phase=Published"
+      if kubectl patch "$name" -n "$ns" --subresource=status --type=merge \
+        -p '{"status":{"phase":"Published"}}' >/dev/null; then
+        echo "reconciled $name: phase=Published"
+      else
+        echo "failed to update status for $name" >&2
+      fi
     fi
   done
   sleep 3

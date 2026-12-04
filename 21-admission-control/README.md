@@ -49,7 +49,7 @@ most common real-world mistakes.
     kubectl version                       # the SERVER version must be 1.36 or later for step 77
 
 Docker must be running. No cloud and no extra tools are needed. Step 77 (the mutating policy) needs a
-Kubernetes server of version 1.36 or later; your kind cluster (1.37) has it.
+Kubernetes server of version 1.36 or later; the supplied kind config pins the nodes to Kubernetes 1.37.0.
 
 ---
 
@@ -70,6 +70,15 @@ No `lab-a` cluster yet (check with `kind get clusters`):
     kind create cluster --name lab-a --config cluster.yml
     kubectl apply -f namespace.yml
     kubectl config set-context --current --namespace=lab
+
+Cluster exists but the Kubernetes server is older than 1.36:
+
+    kind delete cluster --name lab-a
+    kind create cluster --name lab-a --config cluster.yml
+    kubectl apply -f namespace.yml
+    kubectl config set-context --current --namespace=lab
+
+This deletes the local `lab-a` cluster and its workloads.
 
 Cluster exists but the namespace default is wrong or missing:
 

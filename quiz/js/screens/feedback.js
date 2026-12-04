@@ -25,8 +25,7 @@
     }
 
     if (!state.instantFeedback) {
-      show('feedback', '•', 'Answer recorded',
-        'Instant Check is OFF. Full explanations will appear on your final results dashboard.');
+      els.feedbackBox.classList.add('hidden');
       els.correctAnswerReveal.classList.add('hidden');
       return;
     }
