@@ -60,7 +60,7 @@ No `ingress-a` cluster yet (check with `kind get clusters`):
     kind create cluster --name ingress-a --config cluster.yml
     helm repo add traefik https://helm.traefik.io/traefik
     helm repo update
-    helm upgrade --install traefik traefik/traefik --namespace traefik --create-namespace -f traefik-values.yml
+    helm upgrade --install traefik traefik/traefik --version 42.4.3 --namespace traefik --create-namespace -f traefik-values.yml
     kubectl -n traefik rollout status deploy/traefik
     kubectl apply -f namespace.yml
     kubectl config set-context --current --namespace=lab

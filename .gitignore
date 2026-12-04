@@ -1,0 +1,11 @@
+# Generated local credentials and sensitive lab material
+/14-secrets/tls.crt
+/14-secrets/tls.key
+/15-secrets-at-rest/enc/
+/15-secrets-at-rest/kind-encrypted.generated.yml
+/19-authentication/*.crt
+/19-authentication/*.csr
+/19-authentication/*.key
+/19-authentication/*.kubeconfig
+/19-authentication/csr.generated.yml
+/21-admission-control/ca.crt

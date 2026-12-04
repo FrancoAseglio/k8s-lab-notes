@@ -81,7 +81,7 @@ if the machine is struggling.
 
     helm repo add traefik https://helm.traefik.io/traefik
     helm repo update
-    helm upgrade --install traefik traefik/traefik --namespace traefik --create-namespace -f traefik-values.yml
+    helm upgrade --install traefik traefik/traefik --version 42.4.3 --namespace traefik --create-namespace -f traefik-values.yml
     kubectl -n traefik rollout status deploy/traefik
     kubectl -n traefik get all
     kubectl get ingressclass
@@ -212,6 +212,7 @@ own bootstrap.
 ## Stretch ideas
 
 - Run `helm show values traefik/traefik | less` and find where the NodePort values live.
-- Pin the chart version: `helm upgrade --install ... --version <x.y.z>`.
+- To upgrade the pinned chart, review the release notes and update the
+  `--version` value in both Ingress labs.
 - Look up Gateway API (`gateway.networking.k8s.io`), the successor to Ingress.
 - Install a second controller with a different IngressClass and compare.

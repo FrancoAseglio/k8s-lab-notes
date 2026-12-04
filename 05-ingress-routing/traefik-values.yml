@@ -2,7 +2,7 @@
 # traefik-values.yml  -  Helm values for the Traefik Ingress controller
 # =============================================================================
 # Used with:
-#   helm upgrade --install traefik traefik/traefik \
+#   helm upgrade --install traefik traefik/traefik --version 42.4.3 \
 #     --namespace traefik --create-namespace -f traefik-values.yml
 #
 # An Ingress controller is just pods running a reverse proxy (here Traefik)
@@ -20,7 +20,8 @@
 # understands standard Ingress objects.
 # =============================================================================
 service:
-  type: NodePort          # the chart default is LoadBalancer, which stays
+  spec:
+    type: NodePort        # the chart default is LoadBalancer, which stays
                           # <pending> on kind (see lab 2)
 
 ports:
