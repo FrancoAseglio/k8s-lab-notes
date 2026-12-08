@@ -29,6 +29,9 @@ The 110 questions are grouped into eight selectable modules covering all 24 labs
 
 Choose **Browse Question Index** to search and filter the same questions by
 topic or knowledge type. Answers and explanations stay hidden until opened.
+Before starting an assessment, select the difficulty levels and topics to
+include. Use the top-left icon during a quiz to return home; you'll be asked to
+confirm before your progress is discarded.
 
 ## Add questions
 

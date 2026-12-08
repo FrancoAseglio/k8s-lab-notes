@@ -14,9 +14,12 @@
 .brand__icon {
   width: 2rem; height: 2rem; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  border-radius: var(--radius); color: var(--k8s);
+  padding: 0; cursor: pointer; border-radius: var(--radius); color: var(--k8s);
   background: var(--tint-k8s); border: 1px solid var(--line-k8s);
+  transition: background-color 0.15s, border-color 0.15s;
 }
+.brand__icon:hover { background: color-mix(in srgb, currentColor 16%, var(--surface)); border-color: currentColor; }
+.brand__icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .brand__icon svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
 .brand__name { font: 600 0.875rem var(--font-mono); letter-spacing: -0.01em; white-space: nowrap; }
 

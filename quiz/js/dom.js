@@ -4,6 +4,7 @@
 
   const els = {
     // header
+    homeBtn: $('homeBtn'),
     repoBadge: $('repoBadge'),
     instantFeedbackBtn: $('instantFeedbackBtn'),
     feedbackDot: $('feedbackDot'),
@@ -22,6 +23,9 @@
     moduleList: $('moduleList'),
     selectAllBtn: $('selectAllBtn'),
     selectNoneBtn: $('selectNoneBtn'),
+    difficultyList: $('difficultyList'),
+    selectAllDifficultiesBtn: $('selectAllDifficultiesBtn'),
+    selectNoneDifficultiesBtn: $('selectNoneDifficultiesBtn'),
     problemsBanner: $('problemsBanner'),
     problemsList: $('problemsList'),
     loadError: $('loadError'),

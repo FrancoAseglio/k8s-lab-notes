@@ -3,6 +3,7 @@
   const state = {
     modules: [],                 // loaded question modules (see data/loader.js)
     selectedModuleIds: new Set(),
+    selectedDifficulties: new Set(Quiz.DIFFICULTIES),
     activeQuestions: [],         // the run currently in progress
     currentIndex: 0,
     instantFeedback: true,
@@ -19,9 +20,11 @@
     state.selectedModuleIds = new Set(modules.map((m) => m.id));
   }
 
-  /** Questions of every module ticked on the start screen. */
+  /** Questions matching the selected modules and difficulty levels. */
   function getPool() {
-    return state.modules.filter((m) => state.selectedModuleIds.has(m.id)).flatMap((m) => m.questions);
+    return state.modules
+      .filter((m) => state.selectedModuleIds.has(m.id))
+      .flatMap((m) => m.questions.filter((q) => state.selectedDifficulties.has(q.difficulty)));
   }
 
   function getMissedQuestions() {

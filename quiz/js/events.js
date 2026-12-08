@@ -2,13 +2,18 @@
   const { state, getPool, getMissedQuestions } = Quiz;
   const { els } = Quiz;
   const { startQuiz, renderCurrentQuestion, submitCurrentQuestion, goPrevious, goNext } = Quiz;
-  const { setAllModules, showStartScreen } = Quiz;
+  const { setAllModules, setAllDifficulties, showStartScreen } = Quiz;
   const { openStudyScreen } = Quiz;
   const { toggleReviewFilter } = Quiz;
   const { toggleInstantFeedback } = Quiz;
   const { initKeyboard } = Quiz;
   /** Connects every button to its handler. Called once at startup. */
   function bindEvents() {
+    els.homeBtn.addEventListener('click', () => {
+      if (!els.quizScreen.classList.contains('hidden') &&
+          !window.confirm('Quit the current test? Your progress will be lost.')) return;
+      showStartScreen();
+    });
     els.startQuizBtn.addEventListener('click', () => startQuiz(getPool()));
     els.openStudyBtn.addEventListener('click', openStudyScreen);
     els.studyBackBtn.addEventListener('click', showStartScreen);
@@ -17,6 +22,8 @@
     els.studyAreaFilter.addEventListener('change', Quiz.renderStudyQuestions);
     els.selectAllBtn.addEventListener('click', () => setAllModules(true));
     els.selectNoneBtn.addEventListener('click', () => setAllModules(false));
+    els.selectAllDifficultiesBtn.addEventListener('click', () => setAllDifficulties(true));
+    els.selectNoneDifficultiesBtn.addEventListener('click', () => setAllDifficulties(false));
 
     els.instantFeedbackBtn.addEventListener('click', () => {
       toggleInstantFeedback();
