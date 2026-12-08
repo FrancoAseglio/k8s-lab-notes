@@ -1,0 +1,81 @@
+# =============================================================================
+# mtls-server.yml  -  a web server that demands a client CERTIFICATE (lab step 93)
+# =============================================================================
+# Used with:   kubectl apply -f mtls-server.yml        (after creating the secret server-tls)
+#
+# Mutual TLS (mTLS): in ordinary TLS only the SERVER proves its identity. With mTLS the CLIENT
+# also presents a certificate, and the server accepts only certificates signed by a CA it trusts.
+# That is how one pod proves to another who it is: identity by cryptography, not by name or IP.
+#
+# nginx settings below:
+#   ssl_certificate / ssl_certificate_key   the server's own identity (from Secret server-tls)
+#   ssl_client_certificate                  the CA whose signature a client certificate must carry
+#   ssl_verify_client on                    REQUIRE a valid client certificate; refuse everyone else
+# The reply echoes the subject of the client certificate ($ssl_client_s_dn): what the server learned.
+#
+# EXPECT: a request with no certificate, or with one from another CA, is refused (HTTP 400);
+#         a request with a certificate from the right CA answers `hello CN=billing-service`.
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-mtls
+  namespace: lab
+data:
+  nginx.conf: |
+    events {}
+    http {
+      server {
+        listen 8443 ssl;
+        ssl_certificate        /certs/tls.crt;
+        ssl_certificate_key    /certs/tls.key;
+        ssl_client_certificate /certs/ca.crt;
+        ssl_verify_client on;
+        location / {
+          default_type text/plain;
+          return 200 "hello $ssl_client_s_dn\n";
+        }
+      }
+    }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secure-web
+  namespace: lab
+  labels:
+    app: secure-web
+spec:
+  automountServiceAccountToken: false      # this pod never calls the Kubernetes API
+  terminationGracePeriodSeconds: 3
+  containers:
+  - name: nginx
+    image: nginx:1.27
+    ports:
+    - containerPort: 8443
+    volumeMounts:
+    - name: conf
+      mountPath: /etc/nginx/nginx.conf
+      subPath: nginx.conf
+    - name: certs
+      mountPath: /certs
+      readOnly: true
+  volumes:
+  - name: conf
+    configMap:
+      name: nginx-mtls
+  - name: certs
+    secret:
+      secretName: server-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: secure-web
+  namespace: lab
+spec:
+  selector:
+    app: secure-web
+  ports:
+  - port: 8443
+    targetPort: 8443

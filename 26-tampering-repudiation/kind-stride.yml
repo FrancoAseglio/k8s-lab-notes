@@ -1,0 +1,86 @@
+# =============================================================================
+# kind-stride.yml  -  the "stride-a" cluster: audit logging + a per-pod PID limit
+# =============================================================================
+# Used with (see the bootstrap block of the session):
+#   sed "s|__AUDIT_DIR__|$PWD/audit|" kind-stride.yml > kind-stride.generated.yml
+#   kind create cluster --name stride-a --config kind-stride.generated.yml
+#
+# Two security features that kind doesn't switch on by default:
+#
+# 1. API SERVER AUDIT LOGGING (control-plane node). The API server gets a policy file
+#    (--audit-policy-file) saying WHAT to record and a log file (--audit-log-path) to write it to.
+#    The policy file lives in the `audit` folder on YOUR machine, mounted into the node at
+#    /etc/kubernetes/audit; the log is written inside the node at /var/log/kubernetes/audit/audit.log.
+#    __AUDIT_DIR__ is replaced by the absolute path of that folder (the sed command above).
+#    As in the secrets-at-rest session, two kubeadm patches are given because the format of
+#    `extraArgs` differs between kubeadm API versions (v1beta3: a map; v1beta4: a list). kind
+#    applies the one matching your Kubernetes version and ignores the other.
+#
+# 2. podPidsLimit (worker node). The kubelet caps the number of processes (and threads) any single
+#    pod may create: a defence against fork bombs. 150 is deliberately low for the lab; production
+#    values are in the thousands. It is set on the worker only, so the control-plane static pods
+#    can't be starved by it.
+#
+# EXPECT: 2 nodes: stride-a-control-plane, stride-a-worker.
+# =============================================================================
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  extraMounts:
+  - hostPath: __AUDIT_DIR__
+    containerPath: /etc/kubernetes/audit
+- role: worker
+  kubeadmConfigPatches:
+  - |
+    kind: KubeletConfiguration
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    podPidsLimit: 150
+kubeadmConfigPatches:
+- |
+  kind: ClusterConfiguration
+  apiVersion: kubeadm.k8s.io/v1beta3
+  apiServer:
+    extraArgs:
+      audit-policy-file: /etc/kubernetes/audit/audit-policy.yml
+      audit-log-path: /var/log/kubernetes/audit/audit.log
+      audit-log-maxage: "7"
+      audit-log-maxbackup: "3"
+      audit-log-maxsize: "100"
+    extraVolumes:
+    - name: audit-policy
+      hostPath: /etc/kubernetes/audit
+      mountPath: /etc/kubernetes/audit
+      readOnly: true
+      pathType: DirectoryOrCreate
+    - name: audit-logs
+      hostPath: /var/log/kubernetes/audit
+      mountPath: /var/log/kubernetes/audit
+      readOnly: false
+      pathType: DirectoryOrCreate
+- |
+  kind: ClusterConfiguration
+  apiVersion: kubeadm.k8s.io/v1beta4
+  apiServer:
+    extraArgs:
+    - name: audit-policy-file
+      value: /etc/kubernetes/audit/audit-policy.yml
+    - name: audit-log-path
+      value: /var/log/kubernetes/audit/audit.log
+    - name: audit-log-maxage
+      value: "7"
+    - name: audit-log-maxbackup
+      value: "3"
+    - name: audit-log-maxsize
+      value: "100"
+    extraVolumes:
+    - name: audit-policy
+      hostPath: /etc/kubernetes/audit
+      mountPath: /etc/kubernetes/audit
+      readOnly: true
+      pathType: DirectoryOrCreate
+    - name: audit-logs
+      hostPath: /var/log/kubernetes/audit
+      mountPath: /var/log/kubernetes/audit
+      readOnly: false
+      pathType: DirectoryOrCreate

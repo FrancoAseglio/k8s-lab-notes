@@ -1,0 +1,67 @@
+# =============================================================================
+# pods-tokens.yml  -  three ways to give a pod an API identity (lab step 94)
+# =============================================================================
+# Used with:   kubectl apply -f pods-tokens.yml
+#
+#   default-sa   the DEFAULT: a ServiceAccount token is mounted automatically, valid for the API
+#                server (about one hour, renewed by the kubelet). Most pods don't need it.
+#   no-token     automountServiceAccountToken: false -> no token at all. The recommended setting
+#                for any pod that never talks to the Kubernetes API.
+#   vault-token  a PROJECTED token with settings you choose:
+#                  audience: vault      only a service that expects the audience "vault" accepts it;
+#                                       the Kubernetes API server will NOT
+#                  expirationSeconds    how long it lives (minimum 600)
+#                The pod gets an identity usable with an external system (a secrets manager here)
+#                and nothing usable against the cluster itself.
+#
+# EXPECT: all three Running; the contents of /var/run/secrets/... and /tokens differ as described.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: default-sa
+  namespace: lab
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: curl
+    image: curlimages/curl:8.14.1
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-token
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: curl
+    image: curlimages/curl:8.14.1
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vault-token
+  namespace: lab
+spec:
+  automountServiceAccountToken: false      # no default token; only the projected one below
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: curl
+    image: curlimages/curl:8.14.1
+    command: ["sleep", "86400"]
+    volumeMounts:
+    - name: vault-token
+      mountPath: /tokens
+      readOnly: true
+  volumes:
+  - name: vault-token
+    projected:
+      sources:
+      - serviceAccountToken:
+          path: vault-token
+          audience: vault
+          expirationSeconds: 3600

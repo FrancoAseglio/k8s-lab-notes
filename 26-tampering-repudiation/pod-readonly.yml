@@ -1,0 +1,38 @@
+# =============================================================================
+# pod-readonly.yml  -  a container that cannot be modified while it runs (lab step 96)
+# =============================================================================
+# Used with:   kubectl apply -f pod-readonly.yml
+#
+# A simple defence against TAMPERING with a live container: make its filesystem read-only, so that
+# even an attacker who gets a shell cannot drop a binary, edit a config file or rewrite the app.
+#
+#   readOnlyRootFilesystem: true   a CONTAINER-level securityContext field (not a pod-level one)
+#   emptyDir at /scratch           the one place the app may write (and it vanishes with the pod)
+#   readOnly: true on a mount      a volume mounted read-only inside the container
+#
+# EXPECT: writes to /etc and to /ro fail with "Read-only file system"; writes to /scratch work.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: readonly
+  namespace: lab
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+    securityContext:
+      readOnlyRootFilesystem: true
+    volumeMounts:
+    - name: scratch
+      mountPath: /scratch
+    - name: data
+      mountPath: /ro
+      readOnly: true
+  volumes:
+  - name: scratch
+    emptyDir: {}
+  - name: data
+    emptyDir: {}

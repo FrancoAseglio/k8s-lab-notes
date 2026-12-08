@@ -1,0 +1,45 @@
+# =============================================================================
+# audit-policy.yml  -  what the API server records (copy it into ./audit/ before creating the cluster)
+# =============================================================================
+# Used with:   mkdir audit && cp audit-policy.yml audit/
+#
+# Every request passes through the API server, so it is the natural place to record WHO did WHAT,
+# WHEN and from WHERE: the raw material of NON-REPUDIATION (being able to prove an action was
+# carried out by a given identity). Auditing is OFF unless you give the API server a policy.
+#
+# Rules are evaluated in order and the FIRST match wins. Each rule sets a LEVEL:
+#   None             record nothing
+#   Metadata         who, what, when, where; NOT the request or response bodies
+#   Request          Metadata + the request body
+#   RequestResponse  Metadata + request body + response body
+#
+# This policy:
+#   - drops the constant background chatter (kubelets, controllers, health checks) so the log stays readable
+#   - records Secrets and ConfigMaps at Metadata ONLY, so passwords never land in the audit log
+#   - records writes to Pods in full (RequestResponse), so you can see exactly what was created
+#   - records everything else at Metadata
+# `omitStages: RequestReceived` keeps one event per request (written when the response is complete).
+# =============================================================================
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+- "RequestReceived"
+rules:
+- level: None
+  userGroups: ["system:nodes"]
+- level: None
+  users: ["system:kube-controller-manager", "system:kube-scheduler", "system:apiserver"]
+- level: None
+  userGroups: ["system:serviceaccounts:kube-system"]
+- level: None
+  nonResourceURLs: ["/healthz*", "/livez*", "/readyz*", "/version", "/metrics*", "/openapi*"]
+- level: Metadata
+  resources:
+  - group: ""
+    resources: ["secrets", "configmaps", "serviceaccounts/token"]
+- level: RequestResponse
+  verbs: ["create", "update", "patch", "delete"]
+  resources:
+  - group: ""
+    resources: ["pods"]
+- level: Metadata

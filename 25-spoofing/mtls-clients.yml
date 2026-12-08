@@ -1,0 +1,38 @@
+# =============================================================================
+# mtls-clients.yml  -  one client pod holding TWO identities (used in lab step 93)
+# =============================================================================
+# Used with:   kubectl apply -f mtls-clients.yml       (after creating client-good and client-evil)
+#
+# One pod, two certificate sets mounted from Secrets, so you can compare callers:
+#   /good  the genuine identity "billing-service", signed by the application CA
+#   /evil  an impostor that ALSO calls itself "billing-service", but signed by its own CA
+# (Each Secret also carries the application CA certificate, so the client can verify the SERVER.)
+#
+# EXPECT: pod `client` Running with both directories present.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: curl
+    image: curlimages/curl:8.14.1
+    command: ["sleep", "86400"]
+    volumeMounts:
+    - name: good
+      mountPath: /good
+      readOnly: true
+    - name: evil
+      mountPath: /evil
+      readOnly: true
+  volumes:
+  - name: good
+    secret:
+      secretName: client-good
+  - name: evil
+    secret:
+      secretName: client-evil
