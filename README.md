@@ -35,6 +35,11 @@ Notes from my own learning path. Not perfect, but hopefully useful. Issues and P
 | 22 | [`22-api-server-rest`](22-api-server-rest/) | API server requests, REST, serialization and object updates |
 | 23 | [`23-api-groups-discovery`](23-api-groups-discovery/) | API groups, versions, discovery and sub-resources |
 | 24 | [`24-api-extension-crd`](24-api-extension-crd/) | CustomResourceDefinitions, custom resources and controllers |
+| 25 | [`25-spoofing`](25-spoofing/) | mTLS trust, certificate authorities and ServiceAccount tokens |
+| 26 | [`26-tampering-repudiation`](26-tampering-repudiation/) | Read-only containers and API audit logging |
+| 27 | [`27-disclosure-dos`](27-disclosure-dos/) | Secret exposure, resource quotas, PID limits and NetworkPolicy |
+| 28 | [`28-elevation-of-privilege`](28-elevation-of-privilege/) | Pod hardening, capabilities, seccomp and Pod Security Admission |
+| 29 | [`29-real-world-k8s-sec`](29-real-world-k8s-sec/) | Real-world registry, isolation, IAM, auditing and incident practices |
 
 Suggested order: follow the numbered labs. Some topics build on earlier work,
 while each lab README describes its own starting state and bootstrap steps.
@@ -102,6 +107,11 @@ Each lab README lists its specific prerequisites.
 ├── 22-api-server-rest/
 ├── 23-api-groups-discovery/
 ├── 24-api-extension-crd/
+├── 25-spoofing/
+├── 26-tampering-repudiation/
+├── 27-disclosure-dos/
+├── 28-elevation-of-privilege/
+├── 29-real-world-k8s-sec/
 ├── quiz/                       # Interactive, browser-based quiz
 ├── LICENSE
 └── README.md
@@ -112,7 +122,7 @@ supporting files used by the lab.
 
 ## Interactive quiz
 
-Test your understanding with the [110-question Kubernetes lab quiz](quiz/). It
+Test your understanding with the [141-question Kubernetes lab quiz](quiz/). It
 runs directly in a browser with no build step or package installation.
 
 ## License
