@@ -1,0 +1,45 @@
+# =============================================================================
+# pods-seccomp.yml  -  syscall filtering with seccomp (used in lab step 107)
+# =============================================================================
+# Used with:   kubectl apply -f pods-seccomp.yml
+#
+# seccomp filters the SYSCALLS a process may make to the host kernel: another layer, in addition to
+# capabilities. Profile types:
+#   Unconfined      no filtering (this is what pods get by default on most clusters!)
+#   RuntimeDefault  the container runtime's own profile: a sensible, widely tested allow-list
+#   Localhost       a custom profile file you place on each node: the least-privilege ideal
+# (The book also lists a "non-blocking" mode that only LOGS syscalls, used to learn what an app needs.)
+#
+# EXPECT: `grep Seccomp /proc/1/status` says 0 (off) in one pod and 2 (a filter is active) in the other.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: seccomp-unconfined
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    seccompProfile:
+      type: Unconfined
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: seccomp-default
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]

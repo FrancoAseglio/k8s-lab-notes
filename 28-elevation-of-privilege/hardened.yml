@@ -1,0 +1,58 @@
+# =============================================================================
+# hardened.yml  -  every setting of the chapter in one pod, in an enforcing namespace (step 108)
+# =============================================================================
+# Used with:   kubectl apply -f hardened.yml
+#
+# The namespace `hardened` enforces the Pod Security Admission "restricted" level (labels), which is
+# what replaced PodSecurityPolicy. The pod passes it, and adds a few good habits PSA doesn't require:
+#   non-root user and group, no privilege escalation, ALL capabilities dropped, RuntimeDefault seccomp,
+#   read-only root filesystem (writable emptyDir for /tmp), resource limits, no ServiceAccount token.
+#
+# EXPECT: the pod is Running; the commands in the lab show uid 1000, NoNewPrivs 1, zero capabilities,
+#         Seccomp 2 and a read-only root.
+# =============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hardened
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hardened-app
+  namespace: hardened
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 3000
+    fsGroup: 3000
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi
+    volumeMounts:
+    - name: tmp
+      mountPath: /tmp
+  volumes:
+  - name: tmp
+    emptyDir: {}

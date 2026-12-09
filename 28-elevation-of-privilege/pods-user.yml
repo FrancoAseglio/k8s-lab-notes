@@ -1,0 +1,76 @@
+# =============================================================================
+# pods-user.yml  -  which user does a container run as? (used in lab step 105)
+# =============================================================================
+# Used with:   kubectl apply -f pods-user.yml
+#
+#   root-demo         no securityContext: runs as root (UID 0), the busybox default
+#   nonroot-demo      runAsUser: 1000: every process runs as UID 1000
+#   two-uids          pod-level runAsUser 1000 for all containers, OVERRIDDEN to 2000 in one of them
+#   must-be-nonroot   runAsNonRoot: true but nothing says WHICH user: the image runs as root, so the
+#                     kubelet REFUSES to start it (CreateContainerConfigError). It catches mistakes.
+#
+# EXPECT: root-demo uid=0; nonroot-demo uid=1000; two-uids: first=1000, second=2000;
+#         must-be-nonroot never starts.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: root-demo
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nonroot-demo
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    runAsUser: 1000
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: two-uids
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    runAsUser: 1000                 # applies to all containers...
+  containers:
+  - name: first
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+  - name: second
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+    securityContext:
+      runAsUser: 2000               # ...unless overridden here
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: must-be-nonroot
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  securityContext:
+    runAsNonRoot: true
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]

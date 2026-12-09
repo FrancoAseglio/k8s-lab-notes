@@ -1,0 +1,78 @@
+# =============================================================================
+# pods-caps.yml  -  Linux capabilities and "no new privileges" (used in lab step 106)
+# =============================================================================
+# Used with:   kubectl apply -f pods-caps.yml
+#
+# Root's power is a bundle of small privileges called CAPABILITIES (CHOWN, NET_ADMIN, SYS_TIME...).
+# The container runtime gives containers a trimmed default set. All four pods run as root; they
+# differ only in what they keep:
+#
+#   caps-default   the runtime's default set
+#   caps-dropped   `drop: ["ALL"]`: nothing left. The recommended start for hardening: drop all,
+#                  then add back only what the app proves it needs
+#   caps-netadmin  the default set PLUS NET_ADMIN (network configuration), as in the book's example
+#   noprivesc      allowPrivilegeEscalation: false -> the kernel flag no_new_privs: a process (and its
+#                  children) can never gain more privileges than it started with
+#
+# EXPECT (lab step 106): chown works only where CHOWN is held; `ip addr add` works only with NET_ADMIN;
+# NoNewPrivs is 1 only in `noprivesc`.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: caps-default
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: caps-dropped
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+    securityContext:
+      capabilities:
+        drop: ["ALL"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: caps-netadmin
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+    securityContext:
+      capabilities:
+        add: ["NET_ADMIN"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: noprivesc
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: busybox
+    image: busybox:1.37
+    command: ["sleep", "86400"]
+    securityContext:
+      allowPrivilegeEscalation: false

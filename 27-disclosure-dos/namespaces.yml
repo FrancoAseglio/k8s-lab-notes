@@ -1,0 +1,17 @@
+# =============================================================================
+# namespaces.yml  -  two extra namespaces for this session (lab steps 101-103)
+# =============================================================================
+# Used with:   kubectl apply -f namespaces.yml
+#   dos   resource limits, quotas, the PID limit
+#   net   NetworkPolicy experiments
+# EXPECT: `kubectl get ns dos net` lists both.
+# =============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dos
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: net

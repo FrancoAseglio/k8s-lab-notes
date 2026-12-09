@@ -1,0 +1,42 @@
+# =============================================================================
+# pod-leaky.yml  -  every way a secret can leak from a pod (used in lab step 99)
+# =============================================================================
+# Used with:   kubectl apply -f pod-leaky.yml          (after: kubectl create secret generic db-creds ...)
+#
+# Deliberately careless. The same kind of value is handled four ways:
+#   LITERAL_PASSWORD  written straight into the manifest: readable by anyone who can read the Pod
+#   DB_PASSWORD       injected from a Secret as an environment variable
+#   /etc/creds        the Secret mounted as a FILE
+#   the log line      the application prints the password while "connecting"
+# Lab step 99 hunts for the value everywhere it ends up.
+#
+# EXPECT: Running; `kubectl logs leaky` shows the password.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: leaky
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: leaky
+    image: busybox:1.37
+    command: ["sh", "-c", "echo \"connecting with password=$DB_PASSWORD\"; sleep 86400"]
+    env:
+    - name: LITERAL_PASSWORD
+      value: "hunter2-in-yaml"
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: db-creds
+          key: password
+    volumeMounts:
+    - name: creds
+      mountPath: /etc/creds
+      readOnly: true
+  volumes:
+  - name: creds
+    secret:
+      secretName: db-creds

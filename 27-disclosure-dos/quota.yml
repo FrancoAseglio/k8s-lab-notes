@@ -1,0 +1,26 @@
+# =============================================================================
+# quota.yml  -  limit how much one namespace can consume (used in lab step 101)
+# =============================================================================
+# Used with:   kubectl apply -f quota.yml
+#
+# A ResourceQuota caps the TOTAL a namespace may use. For denial-of-service defence the interesting
+# limits are:
+#   object counts   pods, services, count/secrets, count/configmaps: stops one tenant (or one runaway
+#                   script) from filling the cluster database with objects
+#   compute         requests.cpu, limits.memory...
+#   storage         requests.storage, persistentvolumeclaims
+# Anything beyond the quota is refused at admission time.
+# EXPECT: the 6th Secret and the 4th Service are refused.
+# =============================================================================
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: dos-quota
+  namespace: dos
+spec:
+  hard:
+    pods: "5"
+    services: "3"
+    count/secrets: "5"
+    count/configmaps: "5"
+    limits.memory: 512Mi

@@ -1,0 +1,27 @@
+# =============================================================================
+# limitrange.yml  -  defaults and a per-container ceiling (used in lab step 101)
+# =============================================================================
+# Used with:   kubectl apply -f limitrange.yml
+#
+# Where a quota limits the namespace's TOTAL, a LimitRange limits each CONTAINER: it gives the ones that
+# declare nothing sensible defaults (so they can't run unbounded) and refuses anything above `max`.
+# Because the quota in this namespace counts limits.memory, every pod must have a limit: the defaults
+# here supply it.
+# EXPECT: a container without limits gets cpu 100m / memory 128Mi; one asking for more than 256Mi is refused.
+# =============================================================================
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: container-limits
+  namespace: dos
+spec:
+  limits:
+  - type: Container
+    defaultRequest:
+      cpu: 50m
+      memory: 32Mi
+    default:
+      cpu: 100m
+      memory: 128Mi
+    max:
+      memory: 256Mi

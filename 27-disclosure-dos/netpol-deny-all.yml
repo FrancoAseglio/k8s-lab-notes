@@ -1,0 +1,23 @@
+# =============================================================================
+# netpol-deny-all.yml  -  default deny for incoming traffic (used in lab step 103)
+# =============================================================================
+# Used with:   kubectl apply -f netpol-deny-all.yml
+#
+# `podSelector: {}` selects EVERY pod of the namespace; listing `Ingress` in policyTypes with no
+# `ingress:` rules means "no incoming connection is allowed". NetworkPolicies are ALLOW lists: once a pod
+# is selected by any policy for a direction, only what some policy allows is permitted in that direction.
+# Start from deny-all, then open exactly what is needed.
+#
+# NOTE: policies are enforced by the cluster's network plugin. Recent kind versions enforce them;
+# older ones silently ignore them (the lab tests it).
+# EXPECT: both clients now time out when calling web.
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: net
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress

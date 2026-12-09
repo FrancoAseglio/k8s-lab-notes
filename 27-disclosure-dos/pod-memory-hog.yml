@@ -1,0 +1,26 @@
+# =============================================================================
+# pod-memory-hog.yml  -  a container that tries to eat far more memory than allowed (step 101)
+# =============================================================================
+# Used with:   kubectl apply -f pod-memory-hog.yml
+#
+# The container tries to hold about 150 MB in memory, but its limit is 64Mi. The kernel kills
+# the container (OOMKilled, exit code 137): the damage is confined to the container; the node
+# and its other pods are unaffected. Without a limit, such a pod could push the node into memory
+# pressure and get OTHER pods evicted.
+# EXPECT: the pod ends in state OOMKilled.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hog
+  namespace: dos
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: hog
+    image: busybox:1.37
+    command: ["sh", "-c", "x=$(head -c 150000000 /dev/zero | tr '\\0' 'a'); echo allocated; sleep 60"]
+    resources:
+      limits:
+        memory: 64Mi

@@ -1,0 +1,32 @@
+# =============================================================================
+# pod-forkbomb.yml  -  a (harmless) fork storm, to meet the PID limit (used in lab step 102)
+# =============================================================================
+# Used with:   kubectl apply -f pod-forkbomb.yml
+#
+# A FORK BOMB creates processes as fast as it can until the system has none left. This is a tame
+# version: it starts 400 background `sleep` processes. The kubelet's podPidsLimit (150 on this
+# cluster's worker) stops the pod at its ceiling: further forks fail with
+# "can't fork: Resource temporarily unavailable", while the node and the other pods keep working.
+# The script prints the limit it sees and how many processes actually exist.
+# EXPECT: `kubectl logs forkbomb` shows the limit, "can't fork" errors, and a process count near it.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: forkbomb
+  namespace: dos
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: forkbomb
+    image: busybox:1.37
+    command:
+    - sh
+    - -c
+    - |
+      echo "pids.max = $(cat /sys/fs/cgroup/pids.max 2>/dev/null || cat /sys/fs/cgroup/pids/pids.max)"
+      for i in $(seq 1 400); do sleep 300 & done
+      sleep 2
+      echo "processes that exist: $(ps | wc -l)"
+      sleep 20

@@ -1,0 +1,38 @@
+# =============================================================================
+# pod-safe.yml  -  the same need, handled with less exposure (used in lab step 100)
+# =============================================================================
+# Used with:   kubectl apply -f pod-safe.yml
+#
+# Compared with pod-leaky.yml:
+#   - the secret is a FILE (mode 0400) in memory, never an environment variable, so it is not in the
+#     container's environment, not in the runtime's metadata, and not inherited by child processes
+#   - the application never prints it
+#   - no ServiceAccount token (automountServiceAccountToken: false)
+#   - read-only root filesystem
+# The file is still readable by root ON THE NODE (the kubelet had to put it there): see the lab.
+#
+# EXPECT: Running; no password in `env`, in `crictl inspect` or in the logs.
+# =============================================================================
+apiVersion: v1
+kind: Pod
+metadata:
+  name: safe
+  namespace: lab
+spec:
+  automountServiceAccountToken: false
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: safe
+    image: busybox:1.37
+    command: ["sh", "-c", "echo \"started; reading credentials from /etc/creds\"; sleep 86400"]
+    securityContext:
+      readOnlyRootFilesystem: true
+    volumeMounts:
+    - name: creds
+      mountPath: /etc/creds
+      readOnly: true
+  volumes:
+  - name: creds
+    secret:
+      secretName: db-creds
+      defaultMode: 0400
