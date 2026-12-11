@@ -28,6 +28,10 @@ The 141 questions are grouped into nine selectable modules covering all 29 labs:
 8. The Kubernetes API and extensions
 9. STRIDE and real-world security
 
+Every run shows the questions in a new random order, and shuffles the
+multiple-choice answers and the matching pairs, so you learn the content
+rather than the positions.
+
 Choose **Browse Question Index** to search and filter the same questions by
 topic or knowledge type. Answers and explanations stay hidden until opened.
 Before starting an assessment, select the difficulty levels and topics to

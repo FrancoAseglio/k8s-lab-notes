@@ -31,9 +31,20 @@
     return state.activeQuestions.filter((q) => !state.userAnswers[q.id]?.isCorrect);
   }
 
-  /** Begin a fresh run over the given questions. */
+  /**
+   * A copy of a multiple-choice question with its options in a new random
+   * order. `correct` is remapped, so the right answer stays the right answer.
+   */
+  function withShuffledOptions(q) {
+    if (q.type !== 'mcq') return q;
+    const order = Quiz.shuffledIndices(q.options.length);  // order[newPos] = oldPos
+    return { ...q, options: order.map((i) => q.options[i]), correct: order.indexOf(q.correct) };
+  }
+
+  /** Begin a fresh run: questions in a random order, options shuffled. */
   function resetRun(questions) {
-    state.activeQuestions = [...questions];
+    const order = Quiz.shuffledIndices(questions.length);
+    state.activeQuestions = order.map((i) => withShuffledOptions(questions[i]));
     state.currentIndex = 0;
     state.userAnswers = {};
     state.pendingMatches = {};
