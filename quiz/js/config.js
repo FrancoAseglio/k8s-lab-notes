@@ -13,6 +13,8 @@
   const QUESTION_TYPES = ['tf', 'mcq', 'match', 'command', 'artifact'];
   const DIFFICULTIES = ['Easy', 'Intermediate', 'Advanced'];
   const MAX_PAIRS = 6;
+  /** Score needed on a full run (every question in the bank) to light the PASS stop. */
+  const PASS_PERCENT = 90;
 
   const TYPE_LABELS = {
     tf: 'True / False',
@@ -40,5 +42,5 @@
     }
   ];
 
-  Object.assign(Quiz, { CONFIG, QUESTION_TYPES, DIFFICULTIES, MAX_PAIRS, TYPE_LABELS, ASSESSMENT_AREAS });
+  Object.assign(Quiz, { CONFIG, QUESTION_TYPES, DIFFICULTIES, MAX_PAIRS, PASS_PERCENT, TYPE_LABELS, ASSESSMENT_AREAS });
 })(window.Quiz = window.Quiz || {});

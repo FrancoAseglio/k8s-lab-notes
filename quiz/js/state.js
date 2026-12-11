@@ -17,7 +17,30 @@
 
   function setModules(modules) {
     state.modules = modules;
-    state.selectedModuleIds = new Set(modules.map((m) => m.id));
+    state.selectedModuleIds = new Set();   // the start screen begins with no topic picked
+  }
+
+  // ---- Pass record -----------------------------------------------------------
+  // A run that covers the whole question bank and scores PASS_PERCENT or more
+  // is remembered in localStorage; it lights the PASS stop on the start screen.
+  const PASS_KEY = `${Quiz.CONFIG.repoName}:quiz-pass`;
+
+  function totalQuestionCount() {
+    return state.modules.reduce((sum, m) => sum + m.questions.length, 0);
+  }
+
+  function getPassRecord() {
+    try { return JSON.parse(localStorage.getItem(PASS_KEY)) || null; } catch { return null; }
+  }
+
+  /** Records a finished run; returns true when it counts as a (new or repeated) pass. */
+  function recordRun(correct, total) {
+    const pct = Math.round((correct / total) * 100);
+    if (total < totalQuestionCount() || pct < Quiz.PASS_PERCENT) return false;
+    const previous = getPassRecord();
+    const record = { pct: Math.max(pct, previous ? previous.pct : 0), date: new Date().toISOString().slice(0, 10) };
+    try { localStorage.setItem(PASS_KEY, JSON.stringify(record)); } catch { /* private mode: nothing to keep */ }
+    return true;
   }
 
   /** Questions matching the selected modules and difficulty levels. */
@@ -54,5 +77,5 @@
     state.showAllInReview = false;
   }
 
-  Object.assign(Quiz, { state, setModules, getPool, getMissedQuestions, resetRun });
+  Object.assign(Quiz, { state, setModules, getPool, getMissedQuestions, resetRun, totalQuestionCount, getPassRecord, recordRun });
 })(window.Quiz = window.Quiz || {});

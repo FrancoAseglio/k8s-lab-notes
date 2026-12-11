@@ -1,5 +1,5 @@
 (function (Quiz) {
-  const { state, getMissedQuestions } = Quiz;
+  const { state, getMissedQuestions, recordRun } = Quiz;
   const { els } = Quiz;
   const { el, escapeHtml, sourceLinkHtml } = Quiz;
   const { formatCorrectAnswer, formatUserAnswer } = Quiz;
@@ -26,6 +26,9 @@
     els.rankBadge.className = `rank-badge rank-badge--${rank.cls}`;
     els.rankBadge.textContent = rank.label;
     els.resultSummaryText.textContent = rank.text;
+    if (recordRun(correct, total)) {
+      els.resultSummaryText.textContent += ' Full run passed: the PASS stop on the start screen is now lit.';
+    }
 
     renderAssessmentBreakdown();
     renderArtifactAuthoringBreakdown();
