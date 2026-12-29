@@ -7,7 +7,7 @@ npm install.**
 
 ## Run it
 
-Open [`index.html`](index.html) directly in a browser. The quiz and question
+Run `make quiz` from the root of the repository, or open [`index.html`](index.html) directly in a browser. The quiz and question
 data use classic JavaScript files, so no local server or package installation
 is needed. It also works on GitHub Pages when published with the repository.
 

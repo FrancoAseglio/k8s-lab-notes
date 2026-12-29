@@ -113,6 +113,7 @@ Each lab README lists its specific prerequisites.
 ├── 28-elevation-of-privilege/
 ├── 29-real-world-k8s-sec/
 ├── quiz/                       # Interactive, browser-based quiz
+├── Makefile                    # shortcuts: `make` lists them
 ├── LICENSE
 └── README.md
 ```
@@ -124,6 +125,7 @@ supporting files used by the lab.
 
 Test your understanding with the [141-question Kubernetes lab quiz](quiz/). It
 runs directly in a browser with no build step or package installation.
+Run `make quiz`, or open `quiz/index.html`.
 
 ## License
 
